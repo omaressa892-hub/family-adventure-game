@@ -2147,6 +2147,65 @@ console.log('🏠 بيت الجدة نورية + ميلا 🐕 — نسخة v4 �
     return "ما كدرت أتصل هسه، حاول مرة ثانية.";
   }
 }
+ async function tryInteract() {
+  let npcHit = null;
+  let npcDist = 999;
+
+  for (const c of allChars) {
+    if (c === playerChar) continue;
+
+    const d = player.position.distanceTo(c.group.position);
+
+    if (d < 3.5 && d < npcDist) {
+      npcDist = d;
+      npcHit = c;
+    }
+  }
+
+  const milaDist = player.position.distanceTo(milaGroup.position);
+
+  if (milaDist < 3.5 && milaDist < npcDist) {
+    npcHit = milaObj;
+  }
+
+  if (!npcHit) {
+    openDialog('', 'ما في أحد قريب منك...');
+    return;
+  }
+
+  const name = npcHit.name;
+  const lines = dialogData[name];
+
+  if (!lines) {
+    openDialog(name, 'هلا! شلونك؟');
+    return;
+  }
+
+  const fallback = lines[
+    Math.floor(Math.random() * lines.length)
+  ];
+
+  openDialog(name, 'لحظة، دا أفكر...');
+
+  checkMission(name);
+
+  const characterInfo = lines.join(' | ');
+
+  const prompt = `
+أنت تمثل شخصية ${name} داخل لعبة عائلية عراقية.
+هذه بعض الجمل التي تعبّر عن شخصيتك: ${characterInfo}
+جاوب باللهجة العراقية الطبيعية.
+خلي جوابك قصير ومناسب لشخصية عائلية.
+لا تخرج من دور الشخصية.
+`;
+
+  const reply = await askAI(prompt);
+
+  if (dialogOpen) {
+    document.getElementById('dialogText').textContent =
+      reply || fallback;
+  }
+}
 </script>
 </body>
 </html>
